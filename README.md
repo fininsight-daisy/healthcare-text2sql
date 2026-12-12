@@ -119,13 +119,14 @@ DB_READONLY_PASSWORD=readonly_pass
 
 ### 4.2 패키지 설치
 ```bash
-pip install -r final/requirements.txt
+cd final  # 상위 폴더에서 시작한 경우
+pip install -r requirements.txt
 ```
 
 ### 4.3 서버 실행 및 웹 UI 접속
 ```bash
-# final 폴더 상위 또는 프로젝트 루트에서 실행
-uvicorn final.app:app --host 0.0.0.0 --port 8000 --reload
+# app.py가 있는 폴더에서 실행
+uvicorn app:app --host 0.0.0.0 --port 8000 --reload
 ```
 서버 실행 후 브라우저에서 아래 주소로 접속합니다:
 - **웹 UI 챗봇 대시보드**: [http://localhost:8000/](http://localhost:8000/)  
@@ -197,12 +198,12 @@ uvicorn final.app:app --host 0.0.0.0 --port 8000 --reload
 
 ```bash
 # 1. 보안 검사 규칙 테스트 (위험 쿼리/SQL Injection 차단)
-python -m pytest final/tests/test_safety.py
+python -m pytest tests/test_safety.py
 
 # 2. 토큰 및 비용 집계 계산 검증 테스트
-python -m pytest final/tests/test_cost.py
+python -m pytest tests/test_cost.py
 
 # 3. 에이전트 파이프라인 및 엔드포인트 스모크 테스트
-python -m pytest final/tests/test_chat.py
+python -m pytest tests/test_chat.py
 ```
 

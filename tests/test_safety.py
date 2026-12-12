@@ -2,8 +2,8 @@
 보안 검사 단위 테스트 (LLM 및 DB 연결 없이 규칙 기반 검증)
 pytest 및 python 직접 실행(unittest) 모두 지원
 """
-from final.agent.nodes import check_sql_safety
-from final.agent.routers import route_after_safety
+from agent.nodes import check_sql_safety
+from agent.routers import route_after_safety
 
 
 def test_safe_select_query():

@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Any, Dict
 import yaml
 
-from final.common.config import PROJECT_DIR
-from final.common.db import get_schema_text
+from common.config import PROJECT_DIR
+from common.db import get_schema_text
 
 
 def load_schema_context() -> str:
@@ -30,7 +30,7 @@ def load_schema_context() -> str:
 
     # fallback
     try:
-        from final.common.config import load_text
+        from common.config import load_text
         return get_schema_text() + "\n\n" + load_text("db/metadata.md")
     except Exception:
         return get_schema_text()

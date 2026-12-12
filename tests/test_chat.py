@@ -6,9 +6,9 @@ from unittest.mock import MagicMock
 import pandas as pd
 from langchain_core.messages import AIMessage
 
-from final.agent.state import AgentState
-from final.agent.nodes import build_nodes
-from final.cost.tracker import track_cost
+from agent.state import AgentState
+from agent.nodes import build_nodes
+from cost.tracker import track_cost
 
 
 def test_agent_pipeline_mock_smoke():
@@ -79,7 +79,7 @@ def test_fastapi_app_health():
     """FastAPI TestClient가 있는 경우 /health 및 엔드포인트 검증"""
     try:
         from fastapi.testclient import TestClient
-        from final.app import app
+        from app import app
 
         client = TestClient(app)
         resp = client.get("/health")

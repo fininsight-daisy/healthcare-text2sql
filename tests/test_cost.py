@@ -4,13 +4,13 @@ pytest 및 python 직접 실행 모두 지원
 """
 from langchain_core.messages import AIMessage, HumanMessage
 
-from final.cost.pricing import (
+from cost.pricing import (
     PRICE_CACHED_USD,
     PRICE_INPUT_USD,
     PRICE_OUTPUT_USD,
     USD_TO_KRW,
 )
-from final.cost.tracker import track_cost
+from cost.tracker import track_cost
 
 
 def test_track_cost_basic():

@@ -4,13 +4,13 @@ LangGraph 그래프 빌드 및 컴파일 모듈
 from typing import Any, Optional
 from langgraph.graph import END, START, StateGraph
 
-from final.agent.nodes import build_nodes
-from final.agent.routers import (
+from agent.nodes import build_nodes
+from agent.routers import (
     check_query_status,
     route_after_safety,
     route_after_validation,
 )
-from final.agent.state import AgentState
+from agent.state import AgentState
 
 
 def build_graph(llm: Optional[Any] = None):

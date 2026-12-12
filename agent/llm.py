@@ -4,7 +4,7 @@ LLM 인스턴스 생성 및 응답 처리 유틸리티
 import os
 from typing import Any, Optional
 from langchain_google_genai import ChatGoogleGenerativeAI
-from final.common.config import PROJECT_DIR, ENV_FILE
+from common.config import PROJECT_DIR, ENV_FILE
 
 # .env 로드 보장
 from dotenv import load_dotenv

@@ -23,11 +23,11 @@ if str(CURRENT_DIR.parent) not in sys.path:
 if str(CURRENT_DIR) not in sys.path:
     sys.path.insert(0, str(CURRENT_DIR))
 
-from final.agent.context import load_schema_context
-from final.agent.graph import build_graph
-from final.agent.llm import get_llm
-from final.cost.tracker import run_agent_with_cost
-from final.schemas import ChatRequest, ChatResponse, CostInfo
+from agent.context import load_schema_context
+from agent.graph import build_graph
+from agent.llm import get_llm
+from cost.tracker import run_agent_with_cost
+from schemas import ChatRequest, ChatResponse, CostInfo
 
 app = FastAPI(
     title="보건의료 Text-to-SQL Agent Chatbot API",
@@ -133,5 +133,5 @@ def chat_endpoint(request: ChatRequest) -> ChatResponse:
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run("final.app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
 

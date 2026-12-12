@@ -8,10 +8,10 @@ from typing import Any, Callable, Dict, Optional
 import pandas as pd
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
-from final.agent.context import load_prompts, load_schema_context
-from final.agent.llm import clean_sql, extract_text, get_llm
-from final.agent.state import AgentState
-from final.common.db import get_last_columns, run_sql_readonly
+from agent.context import load_prompts, load_schema_context
+from agent.llm import clean_sql, extract_text, get_llm
+from agent.state import AgentState
+from common.db import get_last_columns, run_sql_readonly
 
 
 def check_sql_safety(state: AgentState) -> dict:
