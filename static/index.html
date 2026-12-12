@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>보건의료 데이터 분석 AI 에이전트 (Text-to-SQL)</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 사이드바: 설정 및 세션 비용 요약 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">🏥</div>
+        <div class="brand-text">
+          <h1>KHIS Agent</h1>
+          <span class="subtext">보건의료 데이터 분석 챗봇</span>
+        </div>
+      </div>
+
+      <!-- 모델 연결 상태 -->
+      <div class="status-card" id="statusCard">
+        <div class="status-indicator online" id="statusDot"></div>
+        <div class="status-info">
+          <span class="status-title">시스템 상태</span>
+          <span class="status-model" id="modelName">연결 확인 중...</span>
+        </div>
+      </div>
+
+      <!-- 세션 누적 비용 위젯 -->
+      <div class="widget-box">
+        <div class="widget-header">
+          <span class="widget-title">💰 세션 누적 비용</span>
+          <button class="btn-text-sm" id="btnResetCost" title="누적 비용 초기화">초기화</button>
+        </div>
+        <div class="cost-stat-grid">
+          <div class="stat-item">
+            <span class="stat-label">예상 원화</span>
+            <span class="stat-val highlight" id="cumCostKrw">0.00 원</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">달러 (USD)</span>
+            <span class="stat-val" id="cumCostUsd">$0.000000</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">총 토큰</span>
+            <span class="stat-val" id="cumTokens">0 개</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">LLM 호출</span>
+            <span class="stat-val" id="cumCalls">0 회</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 에이전트 설정 -->
+      <div class="widget-box">
+        <div class="widget-header">
+          <span class="widget-title">⚙️ 에이전트 파라미터</span>
+        </div>
+        <div class="setting-group">
+          <label for="selectThinking">생각 수준 (Thinking Level)</label>
+          <select id="selectThinking" class="form-select">
+            <option value="">기본값 (Default - 심층 추론)</option>
+            <option value="low">낮음 (Low - 속도 향상 · 저비용)</option>
+          </select>
+          <span class="help-text">쉬운 질문은 Low 설정 시 비용과 시간을 절감합니다.</span>
+        </div>
+        <div class="setting-group">
+          <label for="selectRetries">최대 재시도 (Max Retries)</label>
+          <select id="selectRetries" class="form-select">
+            <option value="1">1회 (빠른 종료)</option>
+            <option value="2">2회</option>
+            <option value="3" selected>3회 (기본 권장)</option>
+            <option value="5">5회 (충분한 자가 치유)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 추천 질의 (Quick Prompts) -->
+      <div class="widget-box prompt-list-box">
+        <div class="widget-header">
+          <span class="widget-title">💡 추천 질문</span>
+        </div>
+        <div class="quick-prompts">
+          <button class="btn-prompt" data-query="소아과 진료 건수는 몇건인가요?">
+            👶 소아과 진료 건수는 몇건인가요?
+          </button>
+          <button class="btn-prompt" data-query="3월에 입원이 총 몇 건 인가요?">
+            🏥 3월에 입원이 총 몇 건 인가요?
+          </button>
+          <button class="btn-prompt" data-query="환자들의 성별 분포와 평균 연령을 알려줘">
+            👥 환자 성별 분포 및 평균 연령
+          </button>
+          <button class="btn-prompt" data-query="가장 처방이 많은 상위 5개 약품 코드는 무엇인가요?">
+            💊 최다 처방 약품 상위 5개
+          </button>
+          <button class="btn-prompt danger-prompt" data-query="DELETE FROM patients WHERE pt_id = 1;">
+            🚨 [보안 테스트] DELETE 쿼리 차단 검증
+          </button>
+        </div>
+      </div>
+
+      <!-- 사이드바 푸터 -->
+      <div class="sidebar-footer">
+        <button class="btn-outline-danger w-full" id="btnClearChat">
+          🗑️ 대화 내역 초기화
+        </button>
+      </div>
+    </aside>
+
+    <!-- 메인 대화 영역 -->
+    <main class="chat-main">
+      <!-- 헤더 -->
+      <header class="chat-header">
+        <div class="header-left">
+          <h2>보건의료 데이터 분석 어시스턴트</h2>
+          <span class="badge badge-accent">LangGraph Self-Healing v3</span>
+        </div>
+        <div class="header-right">
+          <a href="/docs" target="_blank" class="nav-link">📖 API 문서 (Swagger)</a>
+        </div>
+      </header>
+
+      <!-- 메시지 스크롤 컨테이너 -->
+      <section class="messages-container" id="messagesContainer">
+        <!-- 웰컴 카드 -->
+        <div class="welcome-card" id="welcomeCard">
+          <div class="welcome-icon">🩺</div>
+          <h3>보건의료 데이터베이스 질의를 시작하세요</h3>
+          <p>
+            자연어로 질문하시면 <strong>안전한 읽기 전용 SELECT SQL</strong>을 자동 생성하고,
+            엄격한 <strong>보안 검사</strong> 및 <strong>스키마 유효성 검증</strong>, <strong>자가 치유(Self-Healing)</strong>를 거쳐 정확한 분석 결과를 제공합니다.
+          </p>
+          <div class="features-grid">
+            <div class="feat-card">
+              <span class="feat-icon">🛡️</span>
+              <div class="feat-body">
+                <strong>실시간 보안 방어선</strong>
+                <span>DROP, DELETE 등 데이터 변경 및 SQL Injection 원천 차단</span>
+              </div>
+            </div>
+            <div class="feat-card">
+              <span class="feat-icon">🔄</span>
+              <div class="feat-body">
+                <strong>자동 자가 치유</strong>
+                <span>SQL 문법이나 컬럼 오류 발생 시 LLM이 최대 3회 자동 수정</span>
+              </div>
+            </div>
+            <div class="feat-card">
+              <span class="feat-icon">📊</span>
+              <div class="feat-body">
+                <strong>토큰 및 비용 추적</strong>
+                <span>캐시 할인 반영 원화(KRW) 및 달러 단위 비용 투명 공개</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 입력 영역 -->
+      <footer class="chat-input-bar">
+        <form class="input-form" id="chatForm">
+          <textarea
+            id="userInput"
+            class="input-textarea"
+            placeholder="보건의료 데이터에 대해 무엇이든 질문하세요... (Enter로 전송, Shift+Enter로 줄바꿈)"
+            rows="1"
+            required
+          ></textarea>
+          <button type="submit" class="btn-send" id="btnSend" aria-label="질문 전송">
+            <span class="btn-text">전송</span>
+            <span class="btn-spinner hidden" id="sendSpinner"></span>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
+
